@@ -17,7 +17,7 @@ export default function App() {
   return <main className="page">
     <header className="topbar">
       <div className="brand">
-        <img src="/tamipay-icon.svg" />
+      <img src="/Apple-touch-icon(1).png" />
         <div><b>TamiPay</b><small>Smart Digital Wallet</small></div>
       </div>
       <select value={language} onChange={e => setLanguage(e.target.value)}>
