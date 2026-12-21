@@ -2,7 +2,7 @@ name: TamiPay Build
 
 on:
   push:
-    branches: [main]
+    branches: [main, feature/bilingual-supabase-auth-2026-12-21]
 
 jobs:
   build:
