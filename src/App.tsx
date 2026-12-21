@@ -106,7 +106,7 @@ export default function App() {
       setError(t.config)
       return
     }
-    if (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+    if (screen !== 'reset' && (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()))) {
       setError(t.emailInvalid)
       return
     }
@@ -145,8 +145,10 @@ export default function App() {
       } else {
         const { error: authError } = await supabase.auth.updateUser({ password })
         if (authError) throw authError
-        setNotice(t.resetDone)
+        await supabase.auth.signOut()
+        setSession(null)
         changeScreen('login')
+        setNotice(t.resetDone)
       }
     } catch (err) {
       const message = err instanceof Error ? err.message : ''
