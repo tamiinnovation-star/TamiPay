@@ -163,7 +163,7 @@ export default function App() {
     changeScreen('login')
   }
 
-  if (!session) {
+  if (!session || screen === 'reset') {
     const heading = screen === 'register' ? t.register : screen === 'forgot' ? t.forgot : screen === 'reset' ? t.reset : t.login
     return <main className="auth-page">
       <header className="topbar">
