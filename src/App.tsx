@@ -116,7 +116,7 @@ export default function App() {
       <section className="welcome"><p className="eyebrow">ONE VISION, MULTICRAFT INNOVATION</p><h1>{hausa ? 'Barka da zuwa TamiPay' : 'Welcome to TamiPay'}</h1><p className="muted">{session.user.email}</p></section>
       <section className="balance"><div><span>{hausa ? 'Matsayin wallet' : 'Wallet status'}</span><h2>{!walletChecked ? '…' : wallet ? wallet.status.toUpperCase() : (hausa ? 'Ba a buɗe ba' : 'Not created')}</h2><small>{wallet ? wallet.currency : (hausa ? 'Ba a nuna ma’aunin kuɗi ba tukuna' : 'Balance is not available yet')}</small></div><button onClick={signOut} disabled={busy}>{hausa ? 'Fita' : 'Sign out'}</button></section>
       <h3>{hausa ? 'Ayyukan TamiPay' : 'TamiPay services'}</h3>
-      <div className="grid">{services.map(([icon, name, desc]) => <div className="service" key={name}><span>{icon}</span><b>{name}</b><small>{desc}</small><small>{hausa ? 'Ba a kunna wannan sabis ba tukuna' : 'Service not enabled yet'}</small></div>)}</div>
+      <div className="service-notice">{hausa ? 'Ana haɗa masu samar da sabis da tsarin biyan kuɗi. Ba a karɓar kuɗi ko aiwatar da biyan kuɗi tukuna.' : 'Service providers and secure payment processing are still being connected. Payments are not available yet.'}</div><div className="grid">{services.map(([icon, name, desc]) => <div className="service service-disabled" key={name} aria-disabled="true"><span>{icon}</span><b>{name}</b><small>{desc}</small><small className="service-status">{hausa ? 'Yana jiran kunnawa' : 'Coming soon · Not active'}</small></div>)}</div>
     </>}
     {notice && <p className="notice" role="status">{notice}</p>}
     {error && <p className="error" role="alert">{error}</p>}
