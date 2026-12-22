@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import type { Session } from '@supabase/supabase-js'
-import { isSupabaseConfigured, supabase } from './supabase'
+import { isSupabaseConfigured, supabase, supabaseEndpointHost } from './supabase'
 
 type WalletInfo = { status: string; currency: string } | null
 
@@ -70,7 +70,7 @@ export default function App() {
         setNotice(hausa ? 'Ka shiga account ɗinka.' : 'You are signed in.')
       }
     } catch (e) {
-      setError(e instanceof Error ? e.message : (hausa ? 'An samu matsala.' : 'Something went wrong.'))
+      setError(e instanceof TypeError && /fetch/i.test(e.message) ? (hausa ? `Ba a iya haɗuwa da Supabase (${supabaseEndpointHost}). A tabbatar project ɗin Active ne kuma URL ɗin ya dace.` : `Cannot reach Supabase (${supabaseEndpointHost}). The project URL is being contacted but no network response was received. Verify the project is Active and the URL belongs to TAMI CENTRAL.`) : e instanceof Error ? e.message : (hausa ? 'An samu matsala.' : 'Something went wrong.'))
     } finally { setBusy(false) }
   }
 
@@ -94,7 +94,7 @@ export default function App() {
 
   return <main className="page">
     <header className="topbar">
-      <div className="brand"><img src="/TamiPay/Apple-touch-icon(1).png" alt="TamiPay" /><div><b>TamiPay</b><small>Smart Digital Wallet</small></div></div>
+      <div className="brand"><img src={`${import.meta.env.BASE_URL}Apple-touch-icon(1).png`} alt="TamiPay" /><div><b>TamiPay</b><small>Smart Digital Wallet</small></div></div>
       <select value={language} onChange={e => setLanguage(e.target.value as 'English' | 'Hausa')} aria-label="Language"><option>English</option><option>Hausa</option></select>
     </header>
     {!isSupabaseConfigured && <p className="notice">Supabase configuration is missing. Check GitHub Actions environment secrets.</p>}
