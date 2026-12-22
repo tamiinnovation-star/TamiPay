@@ -223,3 +223,8 @@ footer {
 .auth-links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 17px; }
 .auth-links button { border: 0; background: transparent; color: #087443; font-size: 12px; font-weight: 700; }
 .error { margin-top: 16px; padding: 13px; background: #fff0ef; color: #a12c25; border-radius: 10px; font-size: 13px; }
+
+.service-disabled { opacity: .88; cursor: default; }
+.service-disabled:active { transform: none; }
+.service-status { display: inline-block; align-self: flex-start; margin-top: 2px; padding: 5px 8px; border-radius: 20px; background: #f2f4ef; color: #6c756d !important; font-weight: 700; }
+.service-notice { margin: 0 0 14px; padding: 12px 14px; border: 1px solid #e8dfbd; border-radius: 11px; background: #fffaf0; color: #6f5b27; font-size: 12px; line-height: 1.5; }
