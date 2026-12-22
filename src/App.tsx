@@ -17,7 +17,7 @@ export default function App() {
   return <main className="page">
     <header className="topbar">
       <div className="brand">
-      <img src="/Apple-touch-icon(1).png" />
+        <img src="/TamiPay/Apple-touch-icon(1).png" alt="TamiPay" />
         <div><b>TamiPay</b><small>Smart Digital Wallet</small></div>
       </div>
       <select value={language} onChange={e => setLanguage(e.target.value)}>
@@ -33,17 +33,17 @@ export default function App() {
       <div><span>{hausa ? 'Ma’aunin wallet' : 'Wallet balance'}</span>
         <h2>₦0.00</h2><small>Demo balance — not real funds</small>
       </div>
-      <button onClick={() => setNotice('Secure wallet funding will be connected later.')}>Fund wallet</button>
+      <button onClick={() => setNotice('Secure wallet funding is not enabled in this preview.')}>{hausa ? 'Cika wallet' : 'Fund wallet'}</button>
     </section>
     <h3>{hausa ? 'Ayyuka' : 'Services'}</h3>
     <div className="grid">
       {services.map(([icon, name, desc]) =>
-        <button className="service" key={name} onClick={() => setNotice(name + ' will be connected later.')}>
+        <button className="service" key={name} onClick={() => setNotice(name + ' is not enabled in this preview.')}>
           <span>{icon}</span><b>{name}</b><small>{desc}</small>
         </button>
       )}
     </div>
     {notice && <p className="notice">{notice}</p>}
-    <footer>© 2026 TamiPay · A TAMI brand</footer>
+    <footer>© 2026 TamiPay · A TAMI brand · Preview only</footer>
   </main>
-    }
+}
