@@ -16,17 +16,22 @@ export default function App() {
   const [error, setError] = useState('')
   const [wallet, setWallet] = useState<WalletInfo>(null)
   const [walletChecked, setWalletChecked] = useState(false)
+  const [connectionStatus, setConnectionStatus] = useState('Checking Supabase connection…')
   const hausa = language === 'Hausa'
 
   useEffect(() => {
-    if (!supabase) return
+    if (!supabase) { setConnectionStatus('Supabase configuration is missing'); return }
+    let active = true
+    fetch('https://avkijxvwfrxjexvxzvfj.supabase.co/auth/v1/health', { headers: { apikey: 'sb_publishable_K0Q9pRTUEnQpRNDSH_q4vg_mA4yb_G0' } })
+      .then(async response => { if (active) setConnectionStatus(response.ok ? 'Supabase reachable (HTTP ' + response.status + ')' : 'Supabase responded with HTTP ' + response.status) })
+      .catch(error => { if (active) setConnectionStatus('Connection failed: ' + (error instanceof Error ? error.message : 'Network request failed')) })
     supabase.auth.getSession().then(({ data }) => setSession(data.session))
     const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
       setSession(nextSession)
       setNotice('')
       setError('')
     })
-    return () => listener.subscription.unsubscribe()
+    return () => { active = false; listener.subscription.unsubscribe() }
   }, [])
 
   useEffect(() => {
@@ -118,6 +123,7 @@ export default function App() {
       <h3>{hausa ? 'Ayyukan TamiPay' : 'TamiPay services'}</h3>
       <div className="service-notice">{hausa ? 'Ana haɗa masu samar da sabis da tsarin biyan kuɗi. Ba a karɓar kuɗi ko aiwatar da biyan kuɗi tukuna.' : 'Service providers and secure payment processing are still being connected. Payments are not available yet.'}</div><div className="grid">{services.map(([icon, name, desc]) => <div className="service service-disabled" key={name} aria-disabled="true"><span>{icon}</span><b>{name}</b><small>{desc}</small><small className="service-status">{hausa ? 'Yana jiran kunnawa' : 'Coming soon · Not active'}</small></div>)}</div>
     </>}
+    <p className="notice" role="status">Connection check: {connectionStatus}</p>
     {notice && <p className="notice" role="status">{notice}</p>}
     {error && <p className="error" role="alert">{error}</p>}
     <footer>© 2026 TamiPay · A TAMI brand</footer>
