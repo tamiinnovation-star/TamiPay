@@ -99,7 +99,7 @@ export default function App() {
 
   return <main className="page">
     <header className="topbar">
-      <div className="brand"><img src={`${import.meta.env.BASE_URL}Apple-touch-icon(1).png`} alt="TamiPay" /><div><b>TamiPay</b><small>Smart Digital Wallet</small></div></div>
+      <div className="brand"><img src={`${import.meta.env.BASE_URL}apple-touch-icon(1).png`} alt="TamiPay" /><div><b>TamiPay</b><small>Smart Digital Wallet</small></div></div>
       <select value={language} onChange={e => setLanguage(e.target.value as 'English' | 'Hausa')} aria-label="Language"><option>English</option><option>Hausa</option></select>
     </header>
     {!isSupabaseConfigured && <p className="notice">Supabase configuration is missing. Check GitHub Actions environment secrets.</p>}
