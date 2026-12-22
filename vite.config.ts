@@ -8,7 +8,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['Apple-touch-icon(1).png'],
+      includeAssets: ['apple-touch-icon(1).png'],
       manifest: {
         name: 'TamiPay Smart Digital Wallet',
         short_name: 'TamiPay',
@@ -18,8 +18,8 @@ export default defineConfig({
         display: 'standalone',
         start_url: '/TamiPay/',
         icons: [
-          { src: '/TamiPay/Apple-touch-icon(1).png', sizes: '192x192', type: 'image/png' },
-          { src: '/TamiPay/Apple-touch-icon(1).png', sizes: '512x512', type: 'image/png' }
+          { src: '/TamiPay/apple-touch-icon(1).png', sizes: '192x192', type: 'image/png' },
+          { src: '/TamiPay/apple-touch-icon(1).png', sizes: '512x512', type: 'image/png' }
         ]
       }
     })
