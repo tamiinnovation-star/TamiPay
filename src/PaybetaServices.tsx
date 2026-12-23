@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { supabase } from './supabase'
 
 type ServiceKey = 'airtime_providers' | 'data_providers' | 'cable_providers' | 'electricity_providers'
@@ -17,9 +17,11 @@ export default function PaybetaServices({ hausa }: { hausa: boolean }) {
   const [providers, setProviders] = useState<Record<string, Provider[]>>({})
   const [loading, setLoading] = useState<ServiceKey | null>(null)
   const [errors, setErrors] = useState<Record<string, string>>({})
+  const inFlight = useRef(new Set<ServiceKey>())
 
   const loadProviders = useCallback(async (key: ServiceKey) => {
-    if (!supabase) return
+    if (!supabase || inFlight.current.has(key)) return
+    inFlight.current.add(key)
     setLoading(key)
     setErrors(current => ({ ...current, [key]: '' }))
     try {
@@ -32,7 +34,8 @@ export default function PaybetaServices({ hausa }: { hausa: boolean }) {
     } catch (err) {
       setErrors(current => ({ ...current, [key]: err instanceof Error ? err.message : 'Unable to load providers.' }))
     } finally {
-      setLoading(null)
+      inFlight.current.delete(key)
+      setLoading(current => current === key ? null : current)
     }
   }, [])
 
@@ -66,7 +69,7 @@ export default function PaybetaServices({ hausa }: { hausa: boolean }) {
       <div className="provider-heading"><h3>{services.find(item => item.key === selected)?.title} {hausa ? '— Masu bayarwa' : '— Providers'}</h3>
         <button type="button" className="text-button" onClick={() => setSelected(null)}>{hausa ? 'Rufe' : 'Close'}</button></div>
       {loading === selected && <p className="provider-message">{hausa ? 'Ana loda bayanai…' : 'Loading provider list…'}</p>}
-      {errors[selected] && <div className="error"><p>{errors[selected]}</p><button type="button" className="retry-button" onClick={() => void loadProviders(selected)}>{hausa ? 'Sake gwadawa' : 'Try again'}</button></div>}
+      {errors[selected] && !providers[selected] && <div className="error"><p>{errors[selected]}</p><button type="button" className="retry-button" onClick={() => void loadProviders(selected)}>{hausa ? 'Sake gwadawa' : 'Try again'}</button></div>}
       {providers[selected] && <div className="provider-list">
         {providers[selected].map(provider => <div className="provider-item" key={provider.slug}>
           {provider.logo ? <img src={provider.logo} alt="" loading="lazy" /> : <span className="provider-fallback">✓</span>}
