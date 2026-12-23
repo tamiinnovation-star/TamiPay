@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import type { Session } from '@supabase/supabase-js'
+import PaybetaServices from './PaybetaServices'
 import { isSupabaseConfigured, supabase, supabaseEndpointHost } from './supabase'
 
 type WalletInfo = { status: string; currency: string } | null
@@ -88,15 +89,6 @@ export default function App() {
     else { setWallet(null); setNotice(hausa ? 'Ka fita daga account.' : 'You have signed out.') }
   }
 
-  const services = [
-    ['📶', hausa ? 'Siyan Data' : 'Buy Data', hausa ? 'Kunshin intanet' : 'Internet bundles'],
-    ['📞', 'Airtime', hausa ? 'Cajin waya' : 'Mobile recharge'],
-    ['📺', 'Cable TV', hausa ? 'Biyan kuɗin talabijin' : 'TV subscriptions'],
-    ['💡', hausa ? 'Wutar Lantarki' : 'Electricity', hausa ? 'Biyan kuɗin wuta' : 'Power bills'],
-    ['🧾', hausa ? 'Ma’amaloli' : 'Transactions', hausa ? 'Tarihin biyan kuɗi' : 'Payment history'],
-    ['🤝', 'Referral', hausa ? 'Gayyato abokai' : 'Invite friends'],
-  ]
-
   return <main className="page">
     <header className="topbar">
       <div className="brand"><img src={`${import.meta.env.BASE_URL}apple-touch-icon(1).png`} alt="TamiPay" /><div><b>TamiPay</b><small>Smart Digital Wallet</small></div></div>
@@ -121,7 +113,7 @@ export default function App() {
       <section className="welcome"><p className="eyebrow">ONE VISION, MULTICRAFT INNOVATION</p><h1>{hausa ? 'Barka da zuwa TamiPay' : 'Welcome to TamiPay'}</h1><p className="muted">{session.user.email}</p></section>
       <section className="balance"><div><span>{hausa ? 'Matsayin wallet' : 'Wallet status'}</span><h2>{!walletChecked ? '…' : wallet ? wallet.status.toUpperCase() : (hausa ? 'Ba a buɗe ba' : 'Not created')}</h2><small>{wallet ? wallet.currency : (hausa ? 'Ba a nuna ma’aunin kuɗi ba tukuna' : 'Balance is not available yet')}</small></div><button onClick={signOut} disabled={busy}>{hausa ? 'Fita' : 'Sign out'}</button></section>
       <h3>{hausa ? 'Ayyukan TamiPay' : 'TamiPay services'}</h3>
-      <div className="service-notice">{hausa ? 'Ana haɗa masu samar da sabis da tsarin biyan kuɗi. Ba a karɓar kuɗi ko aiwatar da biyan kuɗi tukuna.' : 'Service providers and secure payment processing are still being connected. Payments are not available yet.'}</div><div className="grid">{services.map(([icon, name, desc]) => <div className="service service-disabled" key={name} aria-disabled="true"><span>{icon}</span><b>{name}</b><small>{desc}</small><small className="service-status">{hausa ? 'Yana jiran kunnawa' : 'Coming soon · Not active'}</small></div>)}</div>
+      <PaybetaServices hausa={hausa} />
     </>}
     <p className="notice" role="status">Connection check: {connectionStatus}</p>
     {notice && <p className="notice" role="status">{notice}</p>}
