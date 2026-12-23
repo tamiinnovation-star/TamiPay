@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { supabase } from './supabase'
 
 type ServiceKey = 'airtime_providers' | 'data_providers' | 'cable_providers' | 'electricity_providers'
@@ -36,10 +36,6 @@ export default function PaybetaServices({ hausa }: { hausa: boolean }) {
     }
   }, [])
 
-  useEffect(() => {
-    if (selected && !providers[selected] && !errors[selected]) void loadProviders(selected)
-  }, [selected, providers, errors, loadProviders])
-
   return <>
     <div className="service-notice">
       {hausa
@@ -50,7 +46,14 @@ export default function PaybetaServices({ hausa }: { hausa: boolean }) {
       {services.map(service => (
         <button className={`service service-button ${selected === service.key ? 'service-selected' : ''}`} key={service.key}
           type="button" aria-expanded={selected === service.key}
-          onClick={() => setSelected(current => current === service.key ? null : service.key)}>
+          onClick={() => {
+            if (selected === service.key) {
+              setSelected(null)
+              return
+            }
+            setSelected(service.key)
+            if (!providers[service.key] && loading !== service.key) void loadProviders(service.key)
+          }}>
           <span>{service.icon}</span><b>{hausa ? ({ airtime_providers: 'Cajin Waya', data_providers: 'Siyan Data', cable_providers: 'Cable TV', electricity_providers: 'Wutar Lantarki' }[service.key]) : service.title}</b>
           <small>{hausa ? 'Duba kamfanonin da ake da su' : service.description}</small>
           <small className="service-status">{hausa ? 'An haɗa · Duba masu bayarwa' : 'Connected · View providers'}</small>
