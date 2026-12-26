@@ -259,3 +259,5 @@ footer {
 .account-details small{color:#718078;font-size:12px}
 .account-details strong{font-size:28px;letter-spacing:1px;color:#087443;overflow-wrap:anywhere}
 .account-details b{font-size:13px;color:#315442}
+
+.profile-fields{display:flex;flex-direction:column;gap:8px;margin-top:14px;padding:14px;background:#f7faf7;border-radius:12px}.profile-fields label{font-size:12px;font-weight:700;color:#315442}.profile-fields input{width:100%;padding:11px;border:1px solid #d5e2d9;border-radius:9px;background:#fff;color:#172b24}.profile-fields button{align-self:flex-start;margin-top:5px}
