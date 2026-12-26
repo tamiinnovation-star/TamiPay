@@ -19,6 +19,7 @@ export default function App() {
   const [bank, setBank] = useState('9PSB')
   const [depositAccount, setDepositAccount] = useState<DepositAccount | null>(null)
   const [accountBusy, setAccountBusy] = useState(false)
+  const [profileSaved, setProfileSaved] = useState(false)
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState('')
   const [error, setError] = useState('')
@@ -41,6 +42,17 @@ export default function App() {
     })
     return () => { active = false; listener.subscription.unsubscribe() }
   }, [])
+
+  useEffect(() => {
+    let active = true
+    async function loadDepositAccount() {
+      if (!supabase || !session?.user) { setDepositAccount(null); return }
+      const { data } = await supabase.from('tamipay_customer_bank_accounts').select('account_number,account_name,bank_name,bank_id,status').eq('user_id', session.user.id).maybeSingle()
+      if (active && data) setDepositAccount(data)
+    }
+    void loadDepositAccount()
+    return () => { active = false }
+  }, [session?.user.id])
 
   useEffect(() => {
     let active = true
@@ -132,7 +144,8 @@ export default function App() {
           <select id="depositBank" value={bank} onChange={e => setBank(e.target.value)}>
             <option value="9PSB">9PSB</option><option value="SAFEHAVEN">Safehaven MFB</option><option value="PROVIDUS">Providus</option><option value="BANKLY">Bankly</option><option value="PALMPAY">PalmPay</option>
           </select>
-          {wallet?.status !== "active" && <p className="service-notice">{hausa ? "Wallet ɗinka yana jiran kunnawa. Za a iya samar da account bayan an kunna wallet." : "Your wallet is pending activation. Your dedicated account can be issued after wallet activation."}</p>}
+          {wallet?.status !== "active" && <p className="service-notice">{hausa ? "Wallet ɗinka yana jiran kunnawa. Za a iya samar da account number, amma ba za a karɓi kuɗi ba har sai an kunna wallet." : "Your wallet is pending activation. You may reserve an account number, but deposits will not be credited until the wallet is activated."}</p>}
+          {!profileSaved && <div className="profile-fields"><label htmlFor="depFirst">{hausa ? "Suna na farko" : "First name"}</label><input id="depFirst" autoComplete="given-name" value={firstName} onChange={e => setFirstName(e.target.value)} /><label htmlFor="depLast">{hausa ? "Sunan ƙarshe" : "Last name"}</label><input id="depLast" autoComplete="family-name" value={lastName} onChange={e => setLastName(e.target.value)} /><label htmlFor="depPhone">{hausa ? "Lambar waya" : "Phone number"}</label><input id="depPhone" type="tel" autoComplete="tel" value={phone} onChange={e => setPhone(e.target.value)} /><button type="button" className="text-button" onClick={async () => { if (!supabase || !firstName.trim() || !lastName.trim() || !phone.trim()) { setError(hausa ? "Cika suna da lambar waya." : "Enter first name, last name and phone number."); return; } const { error: profileError } = await supabase.auth.updateUser({ data: { first_name:firstName.trim(), last_name:lastName.trim(), phone:phone.trim() } }); if (profileError) setError(profileError.message); else { setProfileSaved(true); setNotice(hausa ? "An adana bayanan customer." : "Customer profile saved."); } }}>{hausa ? "Ajiye bayanan customer" : "Save customer details"}</button></div>}
           <button type="button" className="primary" disabled={accountBusy || wallet?.status !== "active"} onClick={async () => {
             if (!supabase) return;
             setAccountBusy(true); setError(""); setNotice("");
