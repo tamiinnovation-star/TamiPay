@@ -5,6 +5,7 @@ import PaybetaServices from './PaybetaServices'
 import { isSupabaseConfigured, supabase, supabaseEndpointHost } from './supabase'
 
 type WalletInfo = { status: string; currency: string } | null
+type DepositAccount = { account_number: string; account_name: string; bank_name: string; bank_id: string; status: string }
 
 export default function App() {
   const [language, setLanguage] = useState<'English' | 'Hausa'>('English')
@@ -12,6 +13,12 @@ export default function App() {
   const [mode, setMode] = useState<'login' | 'register' | 'reset'>('login')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [firstName, setFirstName] = useState('')
+  const [lastName, setLastName] = useState('')
+  const [phone, setPhone] = useState('')
+  const [bank, setBank] = useState('9PSB')
+  const [depositAccount, setDepositAccount] = useState<DepositAccount | null>(null)
+  const [accountBusy, setAccountBusy] = useState(false)
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState('')
   const [error, setError] = useState('')
@@ -62,7 +69,7 @@ export default function App() {
     setBusy(true); setError(''); setNotice('')
     try {
       if (mode === 'register') {
-        const { data, error: authError } = await supabase.auth.signUp({ email: email.trim(), password })
+        const { data, error: authError } = await supabase.auth.signUp({ email: email.trim(), password, options: { data: { first_name: firstName.trim(), last_name: lastName.trim(), phone: phone.trim() } } })
         if (authError) throw authError
         setNotice(data.session ? (hausa ? 'An ƙirƙiri account ɗinka cikin nasara.' : 'Your account was created successfully.') : (hausa ? 'An aika maka da imel don tabbatar da rajista.' : 'Check your email to confirm your registration.'))
         if (!data.session) setMode('login')
@@ -100,6 +107,7 @@ export default function App() {
       <h1>{mode === 'register' ? (hausa ? 'Ƙirƙiri account' : 'Create your account') : mode === 'reset' ? (hausa ? 'Sauya kalmar sirri' : 'Reset password') : (hausa ? 'Shiga TamiPay' : 'Sign in to TamiPay')}</h1>
       <p className="muted">{hausa ? 'Amintaccen wallet ɗin ayyukan dijital.' : 'Your secure digital services wallet.'}</p>
       <form onSubmit={submit}>
+        {mode === "register" && <><label htmlFor="firstName">{hausa ? "Suna na farko" : "First name"}</label><input id="firstName" required autoComplete="given-name" value={firstName} onChange={e => setFirstName(e.target.value)} /><label htmlFor="lastName">{hausa ? "Sunan ƙarshe" : "Last name"}</label><input id="lastName" required autoComplete="family-name" value={lastName} onChange={e => setLastName(e.target.value)} /><label htmlFor="phone">{hausa ? "Lambar waya" : "Phone number"}</label><input id="phone" type="tel" required autoComplete="tel" value={phone} onChange={e => setPhone(e.target.value)} placeholder="08012345678" /></>}
         <label htmlFor="email">{hausa ? 'Imel' : 'Email address'}</label>
         <input id="email" type="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder="name@example.com" />
         {mode !== 'reset' && <><label htmlFor="password">{hausa ? 'Kalmar sirri' : 'Password'}</label><input id="password" type="password" autoComplete={mode === 'login' ? 'current-password' : 'new-password'} minLength={6} required value={password} onChange={e => setPassword(e.target.value)} placeholder={hausa ? 'Aƙalla haruffa 6' : 'At least 6 characters'} /></>}
@@ -112,7 +120,34 @@ export default function App() {
     </section> : <>
       <section className="welcome"><p className="eyebrow">ONE VISION, MULTICRAFT INNOVATION</p><h1>{hausa ? 'Barka da zuwa TamiPay' : 'Welcome to TamiPay'}</h1><p className="muted">{session.user.email}</p></section>
       <section className="balance"><div><span>{hausa ? 'Matsayin wallet' : 'Wallet status'}</span><h2>{!walletChecked ? '…' : wallet ? wallet.status.toUpperCase() : (hausa ? 'Ba a buɗe ba' : 'Not created')}</h2><small>{wallet ? wallet.currency : (hausa ? 'Ba a nuna ma’aunin kuɗi ba tukuna' : 'Balance is not available yet')}</small></div><button onClick={signOut} disabled={busy}>{hausa ? 'Fita' : 'Sign out'}</button></section>
-      <h3>{hausa ? 'Ayyukan TamiPay' : 'TamiPay services'}</h3>
+
+      <section className="deposit-card">
+        <div className="deposit-heading"><div><p className="eyebrow">{hausa ? "AJIYAR KUƊI" : "WALLET FUNDING"}</p><h2>{hausa ? "Account Number ɗinka" : "Your dedicated account"}</h2></div><span>🏦</span></div>
+        {depositAccount ? <div className="account-details">
+          <small>{depositAccount.bank_name}</small><strong>{depositAccount.account_number}</strong><b>{depositAccount.account_name}</b>
+          <button type="button" className="text-button" onClick={() => { void navigator.clipboard?.writeText(depositAccount.account_number).then(() => setNotice(hausa ? "An kwafi account number." : "Account number copied.")) }}>{hausa ? "Kwafi Account Number" : "Copy account number"}</button>
+        </div> : <>
+          <p className="muted">{hausa ? "Za a samar maka da account number na musamman domin ka riƙa tura kuɗi kai tsaye zuwa wallet ɗinka." : "Get a unique bank account to transfer money directly into your TamiPay wallet."}</p>
+          <label htmlFor="depositBank">{hausa ? "Zaɓi banki" : "Choose bank"}</label>
+          <select id="depositBank" value={bank} onChange={e => setBank(e.target.value)}>
+            <option value="9PSB">9PSB</option><option value="SAFEHAVEN">Safehaven MFB</option><option value="PROVIDUS">Providus</option><option value="BANKLY">Bankly</option><option value="PALMPAY">PalmPay</option>
+          </select>
+          {wallet?.status !== "active" && <p className="service-notice">{hausa ? "Wallet ɗinka yana jiran kunnawa. Za a iya samar da account bayan an kunna wallet." : "Your wallet is pending activation. Your dedicated account can be issued after wallet activation."}</p>}
+          <button type="button" className="primary" disabled={accountBusy || wallet?.status !== "active"} onClick={async () => {
+            if (!supabase) return;
+            setAccountBusy(true); setError(""); setNotice("");
+            try {
+              const { data, error: invokeError } = await supabase.functions.invoke("tamipay-create-deposit-account", { body: { bank } });
+              if (invokeError) throw invokeError;
+              if (data?.account) { setDepositAccount(data.account); setNotice(hausa ? "An samar da account number ɗinka." : "Your dedicated account has been created."); }
+              else throw new Error(data?.error || "Unable to create your account.");
+            } catch (e) { setError(e instanceof Error ? e.message : "Unable to create your account."); }
+            finally { setAccountBusy(false); }
+          }}>{accountBusy ? (hausa ? "Ana samarwa…" : "Creating account…") : (hausa ? "Samar min da Account Number" : "Create my account number")}</button>
+        </>}
+        <small className="deposit-note">{hausa ? "Za a nuna account ɗinka ne kawai a cikin account ɗinka na TamiPay." : "Your account details are visible only inside your signed-in TamiPay account."}</small>
+      </section>
+      <h3>{hausa ? "Ayyukan TamiPay" : "TamiPay services"}</h3>
       <PaybetaServices hausa={hausa} />
     </>}
     <p className="notice" role="status">Connection check: {connectionStatus}</p>
