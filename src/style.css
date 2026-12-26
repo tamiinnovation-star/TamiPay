@@ -245,3 +245,17 @@ footer {
 .provider-available { font-size:10px; font-weight:700; color:#087443; background:#e8f5eb; border-radius:20px; padding:5px 8px; }
 .provider-message,.provider-footnote { color:#718078; font-size:12px; line-height:1.5; margin-top:12px; }
 .retry-button { margin-top:10px; }
+
+
+.deposit-card{margin:22px 0 28px;padding:20px;background:#fff;border:1px solid #dce9df;border-radius:18px;box-shadow:0 8px 22px #173b2b0a}
+.deposit-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.deposit-heading h2{font-size:20px;color:#174a32}
+.deposit-heading>span{font-size:30px}
+.deposit-card label{display:block;margin:12px 0 7px;color:#315442;font-size:12px;font-weight:700}
+.deposit-card select{width:100%;padding:12px;border:1px solid #d5e2d9;border-radius:10px;background:#fbfdfb;color:#172b24}
+.deposit-card .primary{width:100%}
+.deposit-note{display:block;margin-top:14px;color:#718078;font-size:11px;line-height:1.5}
+.account-details{display:flex;flex-direction:column;gap:9px;margin-top:15px;padding:16px;background:#f3f8f4;border-radius:12px}
+.account-details small{color:#718078;font-size:12px}
+.account-details strong{font-size:28px;letter-spacing:1px;color:#087443;overflow-wrap:anywhere}
+.account-details b{font-size:13px;color:#315442}
