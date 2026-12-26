@@ -44,6 +44,18 @@ export default function App() {
   }, [])
 
   useEffect(() => {
+    const metadata = session?.user?.user_metadata ?? {}
+    if (!session?.user) { setProfileSaved(false); return }
+    const first = String(metadata.first_name ?? metadata.firstName ?? '')
+    const last = String(metadata.last_name ?? metadata.lastName ?? '')
+    const mobile = String(metadata.phone ?? session.user.phone ?? '')
+    setFirstName(first)
+    setLastName(last)
+    setPhone(mobile)
+    setProfileSaved(Boolean(first.trim() && last.trim() && mobile.trim()))
+  }, [session?.user.id])
+
+  useEffect(() => {
     let active = true
     async function loadDepositAccount() {
       if (!supabase || !session?.user) { setDepositAccount(null); return }
@@ -146,7 +158,7 @@ export default function App() {
           </select>
           {wallet?.status !== "active" && <p className="service-notice">{hausa ? "Wallet ɗinka yana jiran kunnawa. Za a iya samar da account number, amma ba za a karɓi kuɗi ba har sai an kunna wallet." : "Your wallet is pending activation. You may reserve an account number, but deposits will not be credited until the wallet is activated."}</p>}
           {!profileSaved && <div className="profile-fields"><label htmlFor="depFirst">{hausa ? "Suna na farko" : "First name"}</label><input id="depFirst" autoComplete="given-name" value={firstName} onChange={e => setFirstName(e.target.value)} /><label htmlFor="depLast">{hausa ? "Sunan ƙarshe" : "Last name"}</label><input id="depLast" autoComplete="family-name" value={lastName} onChange={e => setLastName(e.target.value)} /><label htmlFor="depPhone">{hausa ? "Lambar waya" : "Phone number"}</label><input id="depPhone" type="tel" autoComplete="tel" value={phone} onChange={e => setPhone(e.target.value)} /><button type="button" className="text-button" onClick={async () => { if (!supabase || !firstName.trim() || !lastName.trim() || !phone.trim()) { setError(hausa ? "Cika suna da lambar waya." : "Enter first name, last name and phone number."); return; } const { error: profileError } = await supabase.auth.updateUser({ data: { first_name:firstName.trim(), last_name:lastName.trim(), phone:phone.trim() } }); if (profileError) setError(profileError.message); else { setProfileSaved(true); setNotice(hausa ? "An adana bayanan customer." : "Customer profile saved."); } }}>{hausa ? "Ajiye bayanan customer" : "Save customer details"}</button></div>}
-          <button type="button" className="primary" disabled={accountBusy || wallet?.status !== "active"} onClick={async () => {
+          <button type="button" className="primary" disabled={accountBusy || !wallet} onClick={async () => {
             if (!supabase) return;
             setAccountBusy(true); setError(""); setNotice("");
             try {
