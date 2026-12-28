@@ -30,6 +30,12 @@ export default function PaybetaServices({ hausa }: { hausa: boolean }) {
   const [meterNumber, setMeterNumber] = useState('')
   const [meterType, setMeterType] = useState('prepaid')
   const [smartCardNumber, setSmartCardNumber] = useState('')
+  const [phoneNumber, setPhoneNumber] = useState('')
+  const [amountInput, setAmountInput] = useState('100')
+  const [selectedPackage, setSelectedPackage] = useState<any>(null)
+  const [validationDetails, setValidationDetails] = useState<any>(null)
+  const [checkoutLoading, setCheckoutLoading] = useState(false)
+  const [checkoutError, setCheckoutError] = useState('')
   const [orders, setOrders] = useState<Order[]>([])
   const [ordersLoading, setOrdersLoading] = useState(false)
   const inFlight = useRef(new Set<string>())
@@ -86,6 +92,10 @@ export default function PaybetaServices({ hausa }: { hausa: boolean }) {
     setResult(null)
     setMeterNumber('')
     setSmartCardNumber('')
+    setPhoneNumber('')
+    setAmountInput('100')
+    setSelectedPackage(null)
+    setValidationDetails(null)
     if (!providers[key]) void loadProviders(key)
   }
 
@@ -93,6 +103,44 @@ export default function PaybetaServices({ hausa }: { hausa: boolean }) {
   const dataAction = selected === 'data_providers' ? 'data_bundles' : ''
   const cableAction = selected === 'cable_providers' ? 'cable_bouquets' : ''
   const validateAction = selected === 'electricity_providers' ? 'electricity_validate' : selected === 'cable_providers' ? 'cable_validate' : ''
+
+  const catalogItems: any[] = (() => {
+    const value: any = result
+    const data = value?.data ?? value
+    if (Array.isArray(data)) return data
+    if (Array.isArray(data?.packages)) return data.packages
+    if (Array.isArray(data?.bundles)) return data.bundles
+    if (Array.isArray(data?.items)) return data.items
+    return []
+  })()
+
+  async function startCheckout() {
+    if (!supabase || !provider || !selected) return
+    setCheckoutLoading(true)
+    setCheckoutError('')
+    const type = selected === 'airtime_providers' ? 'airtime' : selected === 'data_providers' ? 'data' : selected === 'electricity_providers' ? 'electricity' : 'cable'
+    const price = type === 'airtime' || type === 'electricity' ? Number(amountInput) : Number(selectedPackage?.price)
+    const identifier = type === 'airtime' || type === 'data' ? phoneNumber.trim() : type === 'electricity' ? meterNumber.trim() : smartCardNumber.trim()
+    if (!Number.isFinite(price) || price < 100 || !identifier) {
+      setCheckoutError(hausa ? 'Duba lambar abokin ciniki da kuɗin da aka shigar. Mafi ƙarancin kuɗi ₦100 ne.' : 'Check the customer number and amount. Minimum checkout amount is ₦100.')
+      setCheckoutLoading(false)
+      return
+    }
+    const purchase_payload: Record<string, unknown> = { service: provider.slug }
+    if (type === 'airtime') Object.assign(purchase_payload, { phoneNumber: identifier, amount: price })
+    if (type === 'data') Object.assign(purchase_payload, { phoneNumber: identifier, code: selectedPackage?.code, amount: price })
+    if (type === 'electricity') Object.assign(purchase_payload, { meterNumber: identifier, meterType, customerName: validationDetails?.customerName, customerAddress: validationDetails?.customerAddress, amount: price })
+    if (type === 'cable') Object.assign(purchase_payload, { smartCardNumber: identifier, packageCode: selectedPackage?.code, customerName: validationDetails?.customerName, amount: price })
+    const { data, error } = await supabase.functions.invoke('tamipay-checkout', {
+      body: { action: 'create_checkout', service_type: type, biller: provider.name, customer_identifier: identifier, amount_kobo: Math.round(price * 100), purchase_payload }
+    })
+    if (error || !data?.ok || !data?.checkout_url) {
+      setCheckoutError(data?.error || error?.message || 'Could not start secure checkout.')
+      setCheckoutLoading(false)
+      return
+    }
+    window.location.assign(data.checkout_url)
+  }
 
   return <>
     <div className="service-notice">
@@ -129,14 +177,14 @@ export default function PaybetaServices({ hausa }: { hausa: boolean }) {
       {provider && selected === 'data_providers' && <div className="service-action">
         <h4>{hausa ? 'Kunshin Data' : 'Data bundles'}</h4>
         <p>{hausa ? 'Duba kunshin da wannan kamfani ke bayarwa.' : 'Load available packages for this network.'}</p>
-        <button className="secondary-action" disabled={!!loading} onClick={() => void callApi(dataAction, { service: provider.slug })}>
+        <button className="secondary-action" disabled={!!loading} onClick={() => { setSelectedPackage(null); void callApi(dataAction, { service: provider.slug }) }}>
           {loading === dataAction ? 'Loading…' : (hausa ? 'Duba kunshe-kunshe' : 'Load bundles')}
         </button>
       </div>}
 
       {provider && selected === 'cable_providers' && <div className="service-action">
         <h4>{hausa ? 'Kunshin Cable TV' : 'Cable bouquets'}</h4>
-        <button className="secondary-action" disabled={!!loading} onClick={() => void callApi(cableAction, { service: provider.slug })}>
+        <button className="secondary-action" disabled={!!loading} onClick={() => { setSelectedPackage(null); void callApi(cableAction, { service: provider.slug }) }}>
           {loading === cableAction ? 'Loading…' : (hausa ? 'Duba kunshe-kunshe' : 'Load bouquets')}
         </button>
       </div>}
@@ -147,7 +195,7 @@ export default function PaybetaServices({ hausa }: { hausa: boolean }) {
         <input value={meterNumber} onChange={e => setMeterNumber(e.target.value)} inputMode="numeric" maxLength={30} placeholder="Enter meter number" />
         <label>{hausa ? 'Nau’in meter' : 'Meter type'}</label>
         <select value={meterType} onChange={e => setMeterType(e.target.value)}><option value="prepaid">Prepaid</option><option value="postpaid">Postpaid</option></select>
-        <button className="secondary-action" disabled={!!loading || meterNumber.trim().length < 5} onClick={() => void callApi(validateAction, { service: provider.slug, meterNumber: meterNumber.trim(), meterType })}>
+        <button className="secondary-action" disabled={!!loading || meterNumber.trim().length < 5} onClick={async () => { const value = await callApi(validateAction, { service: provider.slug, meterNumber: meterNumber.trim(), meterType }); const d: any = value; setValidationDetails(d?.data ?? d) }}>
           {loading === validateAction ? 'Checking…' : (hausa ? 'Tantance meter' : 'Validate meter')}
         </button>
       </div>}
@@ -156,10 +204,52 @@ export default function PaybetaServices({ hausa }: { hausa: boolean }) {
         <h4>{hausa ? 'Tantance Smartcard' : 'Validate smartcard'}</h4>
         <label>{hausa ? 'Lambar Smartcard' : 'Smartcard number'}</label>
         <input value={smartCardNumber} onChange={e => setSmartCardNumber(e.target.value)} inputMode="numeric" maxLength={30} placeholder="Enter smartcard number" />
-        <button className="secondary-action" disabled={!!loading || smartCardNumber.trim().length < 5} onClick={() => void callApi(validateAction, { service: provider.slug, smartCardNumber: smartCardNumber.trim() })}>
+        <button className="secondary-action" disabled={!!loading || smartCardNumber.trim().length < 5} onClick={async () => { const value = await callApi(validateAction, { service: provider.slug, smartCardNumber: smartCardNumber.trim() }); const d: any = value; setValidationDetails(d?.data ?? d) }}>
           {loading === validateAction ? 'Checking…' : (hausa ? 'Tantance Smartcard' : 'Validate smartcard')}
         </button>
       </div>}
+
+
+      {(selected === 'airtime_providers' || selected === 'data_providers') && provider && <div className="service-action">
+        <h4>{hausa ? 'Bayanan saye' : 'Purchase details'}</h4>
+        <label>{hausa ? 'Lambar waya' : 'Phone number'}</label>
+        <input value={phoneNumber} onChange={e => setPhoneNumber(e.target.value)} inputMode="numeric" maxLength={11} placeholder="08012345678" />
+        {selected === 'airtime_providers' ? <>
+          <label>{hausa ? 'Adadin kuɗi (₦)' : 'Amount (₦)'}</label>
+          <input value={amountInput} onChange={e => setAmountInput(e.target.value)} type="number" min="100" step="1" />
+        </> : <>
+          <label>{hausa ? 'Zaɓi kunshin Data' : 'Choose data bundle'}</label>
+          <select value={selectedPackage?.code ?? ''} onChange={e => setSelectedPackage(catalogItems.find(x => String(x.code) === e.target.value) ?? null)}>
+            <option value="">{hausa ? 'Zaɓi kunshi' : 'Select a bundle'}</option>
+            {catalogItems.map((item, i) => <option key={String(item.code ?? i)} value={String(item.code)}>{item.description ?? item.name ?? item.code} — ₦{item.price}</option>)}
+          </select>
+        </>}
+        <button className="secondary-action" disabled={checkoutLoading || (selected === 'data_providers' && !selectedPackage)} onClick={() => void startCheckout()}>
+          {checkoutLoading ? (hausa ? 'Ana buɗe biyan kuɗi…' : 'Preparing checkout…') : (hausa ? 'Ci gaba zuwa biyan kuɗi' : 'Continue to payment')}
+        </button>
+      </div>}
+
+      {selected === 'electricity_providers' && provider && validationDetails && <div className="service-action">
+        <p><b>{validationDetails.customerName}</b><br />{validationDetails.customerAddress}</p>
+        <label>{hausa ? 'Adadin kuɗin wuta (₦)' : 'Electricity amount (₦)'}</label>
+        <input value={amountInput} onChange={e => setAmountInput(e.target.value)} type="number" min="100" step="1" />
+        <button className="secondary-action" disabled={checkoutLoading} onClick={() => void startCheckout()}>
+          {checkoutLoading ? '…' : (hausa ? 'Ci gaba zuwa biyan kuɗi' : 'Continue to payment')}
+        </button>
+      </div>}
+
+      {selected === 'cable_providers' && provider && validationDetails && <div className="service-action">
+        <p><b>{validationDetails.customerName}</b></p>
+        <label>{hausa ? 'Zaɓi kunshin' : 'Choose bouquet'}</label>
+        <select value={selectedPackage?.code ?? ''} onChange={e => setSelectedPackage(catalogItems.find(x => String(x.code) === e.target.value) ?? null)}>
+          <option value="">{hausa ? 'Zaɓi kunshi' : 'Select a bouquet'}</option>
+          {catalogItems.map((item, i) => <option key={String(item.code ?? i)} value={String(item.code)}>{item.description ?? item.name ?? item.code} — ₦{item.price}</option>)}
+        </select>
+        <button className="secondary-action" disabled={checkoutLoading || !selectedPackage} onClick={() => void startCheckout()}>
+          {checkoutLoading ? '…' : (hausa ? 'Ci gaba zuwa biyan kuɗi' : 'Continue to payment')}
+        </button>
+      </div>}
+      {checkoutError && <p className="error">{checkoutError}</p>}
 
       {errors[dataAction] && <p className="error">{errors[dataAction]}</p>}
       {errors[cableAction] && <p className="error">{errors[cableAction]}</p>}
