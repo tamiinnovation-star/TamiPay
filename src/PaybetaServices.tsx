@@ -65,9 +65,29 @@ export default function PaybetaServices({ hausa }: { hausa: boolean }) {
   const loadProviders = useCallback(async (key: ServiceKey) => {
     const data = await callApi(key)
     if (!data) return
-    const list = Array.isArray(data?.data) ? data.data : Array.isArray(data?.providers) ? data.providers : null
-    if (!list) {
+    const rawList = Array.isArray(data?.data) ? data.data : Array.isArray(data?.providers) ? data.providers : null
+    if (!rawList) {
       setErrors(current => ({ ...current, [key]: 'Provider response format was not recognised.' }))
+      return
+    }
+    // Paybeta provider display slugs are not always the service codes required by purchase APIs.
+    // Airtime's provider response may omit slug entirely, so derive the documented biller code from its name.
+    const list: Provider[] = rawList.filter((item: any) => item?.status !== false).map((item: any) => {
+      const name = String(item?.name ?? '')
+      let slug = String(item?.slug ?? '')
+      if (key === 'airtime_providers') {
+        const label = name.toLowerCase()
+        slug = label.includes('mtn') ? 'mtn_vtu'
+          : label.includes('glo') ? 'glo_vtu'
+          : label.includes('airtel') ? 'airtel_vtu'
+          : label.includes('9mobile') ? '9mobile_vtu' : ''
+      } else if (key === 'data_providers') {
+        slug = slug.replace(/-/g, '_')
+      }
+      return { ...item, slug }
+    }).filter((item: Provider) => !!item.slug)
+    if (!list.length) {
+      setErrors(current => ({ ...current, [key]: 'No active providers with supported service codes were returned.' }))
       return
     }
     setProviders(current => ({ ...current, [key]: list }))
