@@ -261,3 +261,25 @@ footer {
 .account-details b{font-size:13px;color:#315442}
 
 .profile-fields{display:flex;flex-direction:column;gap:8px;margin-top:14px;padding:14px;background:#f7faf7;border-radius:12px}.profile-fields label{font-size:12px;font-weight:700;color:#315442}.profile-fields input{width:100%;padding:11px;border:1px solid #d5e2d9;border-radius:9px;background:#fff;color:#172b24}.profile-fields button{align-self:flex-start;margin-top:5px}
+
+
+.service-action{display:flex;flex-direction:column;gap:9px;margin-top:16px;padding:14px;background:#f7faf7;border:1px solid #e1ebe4;border-radius:12px}
+.service-action h4{font-size:14px;color:#174a32}
+.service-action p{font-size:12px;color:#718078}
+.service-action label{font-size:12px;font-weight:700;color:#315442;margin-top:4px}
+.service-action input,.service-action select{width:100%;padding:12px;border:1px solid #d5e2d9;border-radius:9px;background:#fff;color:#172b24}
+.secondary-action{border:0;border-radius:9px;padding:12px;background:#087443;color:#fff;font-weight:700}
+.secondary-action:disabled{opacity:.5;cursor:not-allowed}
+.provider-choice{width:100%;text-align:left;background:#fff;color:inherit;font:inherit;cursor:pointer}
+.provider-choice-active{border-color:#087443;background:#f3faf5}
+.provider-copy{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.api-result{margin-top:14px;padding:12px;background:#f7faf7;border:1px solid #e1ebe4;border-radius:10px;overflow:hidden}
+.api-result>b{font-size:12px;color:#315442}
+.api-result pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:320px;overflow:auto;font-size:10px;line-height:1.5;margin-top:9px;color:#33443a}
+.orders-panel{margin-top:22px;padding:16px;background:#fff;border:1px solid #dce9df;border-radius:15px}
+.order-list{display:flex;flex-direction:column;gap:9px}
+.order-item{display:flex;justify-content:space-between;gap:12px;padding:12px;border:1px solid #edf1ed;border-radius:10px}
+.order-item>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.order-item b{font-size:12px;color:#174a32;overflow-wrap:anywhere}
+.order-item small{font-size:10px;color:#718078;overflow-wrap:anywhere}
+.order-meta{text-align:right;flex-shrink:0}
