@@ -86,6 +86,29 @@ export default function PaybetaServices({ hausa }: { hausa: boolean }) {
 
   useEffect(() => { void loadOrders() }, [loadOrders])
 
+  useEffect(() => {
+    const refreshOnReturn = () => {
+      if (document.visibilityState === 'visible') void loadOrders()
+    }
+    window.addEventListener('focus', refreshOnReturn)
+    document.addEventListener('visibilitychange', refreshOnReturn)
+    return () => {
+      window.removeEventListener('focus', refreshOnReturn)
+      document.removeEventListener('visibilitychange', refreshOnReturn)
+    }
+  }, [loadOrders])
+
+  useEffect(() => {
+    const needsRefresh = orders.some(order =>
+      order.payment_status === 'pending' ||
+      order.fulfillment_status === 'pending' ||
+      order.fulfillment_status === 'processing'
+    )
+    if (!needsRefresh) return
+    const timer = window.setInterval(() => void loadOrders(), 15000)
+    return () => window.clearInterval(timer)
+  }, [orders, loadOrders])
+
   function chooseService(key: ServiceKey) {
     setSelected(key)
     setProvider(null)
@@ -136,6 +159,7 @@ export default function PaybetaServices({ hausa }: { hausa: boolean }) {
     })
     if (error || !data?.ok || !data?.checkout_url) {
       setCheckoutError(data?.error || error?.message || 'Could not start secure checkout.')
+      await loadOrders()
       setCheckoutLoading(false)
       return
     }
@@ -268,7 +292,7 @@ export default function PaybetaServices({ hausa }: { hausa: boolean }) {
         orders.length === 0 ? <p className="provider-message">{hausa ? 'Ba ka da oda tukuna.' : 'No orders yet.'}</p> :
         <div className="order-list">{orders.map(order => <article className="order-item" key={order.id}>
           <div><b>{order.service_type.toUpperCase()} · {order.biller}</b><small>{order.reference}</small><small>{new Date(order.created_at).toLocaleString()}</small></div>
-          <div className="order-meta"><b>{money(order.amount_kobo)}</b><small>{labels[order.payment_status] ?? order.payment_status}</small><small>{labels[order.fulfillment_status] ?? order.fulfillment_status}</small></div>
+          <div className="order-meta"><b>{money(order.amount_kobo)}</b><small>{hausa ? ({ pending: 'Ana jira', successful: 'An biya', failed: 'Ya gaza', expired: 'Lokaci ya ƙare' }[order.payment_status] ?? order.payment_status) : (labels[order.payment_status] ?? order.payment_status)}</small><small>{hausa ? ({ not_started: 'Ba a fara ba', processing: 'Ana aiwatarwa', pending: 'Ana jira', successful: 'An kammala', failed: 'Ya gaza' }[order.fulfillment_status] ?? order.fulfillment_status) : (labels[order.fulfillment_status] ?? order.fulfillment_status)}</small></div>
         </article>)}</div>}
     </section>
   </>
