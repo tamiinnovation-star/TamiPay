@@ -82,14 +82,14 @@ export default function App() {
 
   return <main className="page">
     <header className="topbar">
-      <div className="brand"><img src={`${import.meta.env.BASE_URL}apple-touch-icon(1).png`} alt="TamiPay" /><div><b>TamiPay</b><small>Smart Digital Wallet</small></div></div>
+      <div className="brand"><img src={`${import.meta.env.BASE_URL}apple-touch-icon(1).png`} alt="TamiPay" /><div><b>TamiPay</b><small>Digital Services &amp; Payments</small></div></div>
       <select value={language} onChange={e => setLanguage(e.target.value as 'English' | 'Hausa')} aria-label="Language"><option>English</option><option>Hausa</option></select>
     </header>
     {!isSupabaseConfigured && <p className="notice">Supabase configuration is missing. Check GitHub Actions environment secrets.</p>}
     {!session ? <section className="auth-card">
       <p className="eyebrow">ONE VISION, MULTICRAFT INNOVATION</p>
       <h1>{mode === 'register' ? (hausa ? 'Ƙirƙiri account' : 'Create your account') : mode === 'reset' ? (hausa ? 'Sauya kalmar sirri' : 'Reset password') : (hausa ? 'Shiga TamiPay' : 'Sign in to TamiPay')}</h1>
-      <p className="muted">{hausa ? 'Amintaccen wallet ɗin ayyukan dijital.' : 'Your secure digital services wallet.'}</p>
+      <p className="muted">{hausa ? 'Amintaccen wuri na cajin waya, data, wuta da Cable TV.' : 'A secure place for airtime, data, electricity and Cable TV.'}</p>
       <form onSubmit={submit}>
         {mode === "register" && <><label htmlFor="firstName">{hausa ? "Suna na farko" : "First name"}</label><input id="firstName" required autoComplete="given-name" value={firstName} onChange={e => setFirstName(e.target.value)} /><label htmlFor="lastName">{hausa ? "Sunan ƙarshe" : "Last name"}</label><input id="lastName" required autoComplete="family-name" value={lastName} onChange={e => setLastName(e.target.value)} /><label htmlFor="phone">{hausa ? "Lambar waya" : "Phone number"}</label><input id="phone" type="tel" required autoComplete="tel" value={phone} onChange={e => setPhone(e.target.value)} placeholder="08012345678" /></>}
         <label htmlFor="email">{hausa ? 'Imel' : 'Email address'}</label>
