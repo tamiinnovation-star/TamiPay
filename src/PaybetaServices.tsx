@@ -167,7 +167,7 @@ export default function PaybetaServices({ hausa }: { hausa: boolean }) {
       {errors[selected] && <div className="error"><p>{errors[selected]}</p><button type="button" className="retry-button" onClick={() => void loadProviders(selected)}>{hausa ? 'Sake gwadawa' : 'Try again'}</button></div>}
       {providers[selected] && <div className="provider-list">
         {providers[selected].map(item => <button type="button" className={`provider-item provider-choice ${provider?.slug === item.slug ? 'provider-choice-active' : ''}`} key={item.slug}
-          onClick={() => { setProvider(item); setResult(null) }}>
+          onClick={() => { setProvider(item); setResult(null); setSelectedPackage(null); setValidationDetails(null); setCheckoutError('') }}>
           {item.logo ? <img src={item.logo} alt="" loading="lazy" /> : <span className="provider-fallback">✓</span>}
           <span className="provider-copy"><b>{item.name}</b><small>{item.slug}</small></span>
           <span className="provider-available">{provider?.slug === item.slug ? (hausa ? 'An zaɓa' : 'Selected') : (hausa ? 'Zaɓa' : 'Select')}</span>
