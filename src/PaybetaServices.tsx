@@ -74,10 +74,11 @@ export default function PaybetaServices({ hausa }: { hausa: boolean }) {
   }, [callApi])
 
   const loadOrders = useCallback(async () => {
-    if (!supabase) return
+    const client = supabase
+    if (!client) return
     setOrdersLoading(true)
     try {
-      const { data, error } = await supabase.from('tamipay_service_orders')
+      const { data, error } = await client.from('tamipay_service_orders')
         .select('id,reference,service_type,biller,amount_kobo,payment_status,fulfillment_status,created_at')
         .order('created_at', { ascending: false }).limit(20)
       if (error) throw error
@@ -89,7 +90,7 @@ export default function PaybetaServices({ hausa }: { hausa: boolean }) {
       )
       if (unresolved.length) {
         await Promise.all(unresolved.map(order =>
-          supabase.functions.invoke('tamipay-order-status', { body: { reference: order.reference } })
+          client.functions.invoke('tamipay-order-status', { body: { reference: order.reference } })
         ))
         const refreshed = await supabase.from('tamipay_service_orders')
           .select('id,reference,service_type,biller,amount_kobo,payment_status,fulfillment_status,created_at')
