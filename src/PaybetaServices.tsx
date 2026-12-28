@@ -145,8 +145,8 @@ export default function PaybetaServices({ hausa }: { hausa: boolean }) {
   return <>
     <div className="service-notice">
       {hausa
-        ? 'An haɗa Paybeta Sandbox. Za ka iya duba kamfanoni, kunshin Data da tantance bayanan lantarki ko Cable. Ba a kunna saye ko biyan kuɗi ba tukuna.'
-        : 'Paybeta Sandbox is connected. Browse providers, data bundles and validate meter or cable details. Purchases and payments are not enabled yet.'}
+        ? 'An haɗa Paybeta Sandbox. Za ka iya duba kamfanoni, kunshe-kunshe da tantance bayanai. Ana iya gwada Checkout na Sandbox; ba a kunna sayen sabis na gaske ko aika recharge ba tukuna.'
+        : 'Paybeta Sandbox is connected. Browse providers, bundles and validate customer details. Test checkout is available; live payments and automatic service fulfillment remain disabled.'}
     </div>
     <div className="grid">
       {services.map(service => (
@@ -256,8 +256,8 @@ export default function PaybetaServices({ hausa }: { hausa: boolean }) {
       {errors[validateAction] && <p className="error">{errors[validateAction]}</p>}
       {result !== null && <div className="api-result"><b>{hausa ? 'Amsar Paybeta' : 'Paybeta response'}</b><pre>{JSON.stringify(result, null, 2)}</pre></div>}
       <p className="provider-footnote">{hausa
-        ? 'Wannan matakin duba bayanai da tantancewa ne kawai. Ba a karɓi kuɗi ko aika recharge ba.'
-        : 'This stage only browses catalog data and validates customer details. No payment or recharge is made.'}</p>
+        ? 'Ana amfani da Sandbox ne kawai domin gwajin Checkout. Ba a kunna ciniki da kuɗin gaske ko aika recharge ta atomatik ba.'
+        : 'Sandbox checkout testing only. Live payments and automatic airtime, data, electricity or cable fulfillment are not enabled.'}</p>
     </section>}
 
     <section className="orders-panel">
