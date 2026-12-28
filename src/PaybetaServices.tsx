@@ -76,12 +76,33 @@ export default function PaybetaServices({ hausa }: { hausa: boolean }) {
   const loadOrders = useCallback(async () => {
     if (!supabase) return
     setOrdersLoading(true)
-    const { data, error } = await supabase.from('tamipay_service_orders')
-      .select('id,reference,service_type,biller,amount_kobo,payment_status,fulfillment_status,created_at')
-      .order('created_at', { ascending: false }).limit(20)
-    if (error) setErrors(current => ({ ...current, orders: error.message }))
-    else setOrders((data ?? []) as Order[])
-    setOrdersLoading(false)
+    try {
+      const { data, error } = await supabase.from('tamipay_service_orders')
+        .select('id,reference,service_type,biller,amount_kobo,payment_status,fulfillment_status,created_at')
+        .order('created_at', { ascending: false }).limit(20)
+      if (error) throw error
+      const current = (data ?? []) as Order[]
+      setOrders(current)
+      const unresolved = current.filter(order =>
+        order.payment_status === 'pending' ||
+        (order.payment_status === 'successful' && ['processing', 'pending'].includes(order.fulfillment_status))
+      )
+      if (unresolved.length) {
+        await Promise.all(unresolved.map(order =>
+          supabase.functions.invoke('tamipay-order-status', { body: { reference: order.reference } })
+        ))
+        const refreshed = await supabase.from('tamipay_service_orders')
+          .select('id,reference,service_type,biller,amount_kobo,payment_status,fulfillment_status,created_at')
+          .order('created_at', { ascending: false }).limit(20)
+        if (refreshed.error) throw refreshed.error
+        setOrders((refreshed.data ?? []) as Order[])
+      }
+      setErrors(currentErrors => ({ ...currentErrors, orders: '' }))
+    } catch (err) {
+      setErrors(currentErrors => ({ ...currentErrors, orders: err instanceof Error ? err.message : 'Could not refresh order history.' }))
+    } finally {
+      setOrdersLoading(false)
+    }
   }, [])
 
   useEffect(() => { void loadOrders() }, [loadOrders])
