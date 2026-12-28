@@ -176,16 +176,22 @@ export default function PaybetaServices({ hausa }: { hausa: boolean }) {
     if (type === 'data') Object.assign(purchase_payload, { phoneNumber: identifier, code: selectedPackage?.code, amount: price })
     if (type === 'electricity') Object.assign(purchase_payload, { meterNumber: identifier, meterType, customerName: validationDetails?.customerName, customerAddress: validationDetails?.customerAddress, amount: price })
     if (type === 'cable') Object.assign(purchase_payload, { smartCardNumber: identifier, packageCode: selectedPackage?.code, customerName: validationDetails?.customerName, amount: price })
-    const { data, error } = await supabase.functions.invoke('tamipay-checkout', {
-      body: { action: 'create_checkout', service_type: type, biller: provider.name, customer_identifier: identifier, amount_kobo: Math.round(price * 100), purchase_payload }
-    })
-    if (error || !data?.ok || !data?.checkout_url) {
-      setCheckoutError(data?.error || error?.message || 'Could not start secure checkout.')
+    try {
+      const { data, error } = await supabase.functions.invoke('tamipay-checkout', {
+        body: { action: 'create_checkout', service_type: type, biller: provider.name, customer_identifier: identifier, amount_kobo: Math.round(price * 100), purchase_payload }
+      })
+      if (error || !data?.ok || !data?.checkout_url) {
+        setCheckoutError(data?.error || error?.message || 'Could not start secure checkout.')
+        await loadOrders()
+        return
+      }
+      window.location.assign(data.checkout_url)
+    } catch (err) {
+      setCheckoutError(err instanceof Error ? err.message : 'Could not connect to secure checkout. Check your order history before trying again.')
       await loadOrders()
+    } finally {
       setCheckoutLoading(false)
-      return
     }
-    window.location.assign(data.checkout_url)
   }
 
   return <>
